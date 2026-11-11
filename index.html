@@ -27,7 +27,7 @@
   .note{font-size:13px;color:var(--muted);margin:5px 0 14px;max-width:620px}
   .card{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:8px}
   .num{font-family:var(--mono);font-variant-numeric:tabular-nums}
-  .row{display:grid;grid-template-columns:44px 1fr 54px 96px 66px;align-items:center;padding:11px 16px;border-bottom:1px solid var(--line)}
+  .row{display:grid;grid-template-columns:30px 1fr 30px 92px 44px 48px;align-items:center;padding:11px 12px;white-space:nowrap;border-bottom:1px solid var(--line)}
   .row:last-child{border-bottom:none}
   .row.head{font-size:13px;color:var(--muted);background:#f7f9fc}
   .top{background:rgba(242,233,22,.13)}
@@ -77,7 +77,7 @@ async function load(){
   // an exception player (publicLadder===false) is kept fully in the system — they play, their
   // games/rating count, the coach still sees them — but is left off this public ladder
   const visible=p=>p.publicLadder!==false;
-  const players=data.players.filter(p=>(p.active||p.played>0)&&visible(p)).sort((a,b)=>b.r-a.r);
+  const players=data.players.filter(p=>(p.active||p.played>0)&&visible(p)).sort((a,b)=>b.gf-a.gf||(b.gf-b.ga)-(a.gf-a.ga)||b.r-a.r); // ranked by total games won (game difference, then rating, break ties)
   document.getElementById('sub').textContent='Week '+data.week+' · '+data.players.filter(p=>p.active&&visible(p)).length+' players';
 
   const unresolved=(data.nights||[]).filter(n=>n.tiebreak);
@@ -85,9 +85,9 @@ async function load(){
   if(unresolved.length){
     html+='<div class="banner"><b>'+(unresolved.length===1?'A night is waiting on a playoff.':unresolved.length+' nights are waiting on a playoff.')+'</b> <span class="muted">The coach will settle it.</span></div>';
   }
-  html+='<h2>The ladder</h2><div class="note">Standings across the season. Games ± is games won minus games lost.</div>';
+  html+='<h2>The ladder</h2><div class="note">Ranked by total games won across the season. Games ± is games won minus games lost.</div>';
   html+='<div class="card">';
-  html+='<div class="row head"><span>#</span><span>Player</span><span class="c">P</span><span class="c">W · D · L</span><span class="r">Games ±</span></div>';
+  html+='<div class="row head"><span>#</span><span>Player</span><span class="c">P</span><span class="c">W · D · L</span><span class="r">Games</span><span class="r">±</span></div>';
   players.forEach((p,i)=>{
     const diff=p.gf-p.ga;
     html+='<div class="row'+(i<3?' top':'')+'">'
@@ -95,6 +95,7 @@ async function load(){
       +'<span class="name"><b>'+esc(p.name)+'</b>'+(p.nightWins>0?'<span class="trophy">▴ '+p.nightWins+'</span>':'')+'</span>'
       +'<span class="c num muted">'+p.played+'</span>'
       +'<span class="c num"><b>'+p.wins+'</b><span class="muted"> · '+p.draws+' · '+p.losses+'</span></span>'
+      +'<span class="r num" style="font-weight:700">'+p.gf+'</span>'
       +'<span class="r num '+(diff>0?'pos':diff<0?'neg':'muted')+'" style="font-weight:700">'+(diff>0?'+':'')+diff+'</span>'
       +'</div>';
   });
