@@ -27,14 +27,15 @@
   .note{font-size:13px;color:var(--muted);margin:5px 0 14px;max-width:620px}
   .card{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:8px}
   .num{font-family:var(--mono);font-variant-numeric:tabular-nums}
-  .row{display:grid;grid-template-columns:30px 1fr 30px 92px 44px 48px;align-items:center;padding:11px 12px;white-space:nowrap;border-bottom:1px solid var(--line)}
+  .row{display:grid;grid-template-columns:26px minmax(0,1fr) 86px 44px 44px;column-gap:10px;align-items:center;padding:15px 16px;white-space:nowrap;border-bottom:1px solid var(--line)}
+  @media(max-width:420px){.row{grid-template-columns:22px minmax(0,1fr) 76px 38px 38px;column-gap:6px;padding:15px 12px}.row.head{padding:11px 12px;font-size:11.5px}.row .num{font-size:13px!important}}
   .row:last-child{border-bottom:none}
-  .row.head{font-size:13px;color:var(--muted);background:#f7f9fc}
+  .row.head{padding:11px 16px;font-size:12px;color:var(--muted);background:#f7f9fc}
   .top{background:rgba(242,233,22,.13)}
   .rank{font-family:var(--mono);font-weight:700;color:var(--muted)}
   .rank.podium{color:var(--blue)}
-  .name{display:flex;align-items:center;gap:8px}
-  .name b{font-weight:600}
+  .name{display:flex;align-items:center;gap:8px;min-width:0}
+  .name b{font-weight:600;overflow:hidden;text-overflow:ellipsis}
   .c{text-align:center}.r{text-align:right}
   .pos{color:var(--blue-hi)}.neg{color:var(--red)}
   .trophy{color:var(--yellow-dk);font-size:12px;font-weight:700;display:inline-flex;gap:2px;font-family:var(--mono);align-items:center}
@@ -87,14 +88,13 @@ async function load(){
   }
   html+='<h2>The ladder</h2><div class="note">Ranked by total games won across the season. Games ± is games won minus games lost.</div>';
   html+='<div class="card">';
-  html+='<div class="row head"><span>#</span><span>Player</span><span class="c">P</span><span class="c">W · D · L</span><span class="r">Games</span><span class="r">±</span></div>';
+  html+='<div class="row head"><span>#</span><span>Player</span><span class="c">W · D · L</span><span class="r">Games</span><span class="r">±</span></div>';
   players.forEach((p,i)=>{
     const diff=p.gf-p.ga;
     html+='<div class="row'+(i<3?' top':'')+'">'
       +'<span class="rank'+(i<3?' podium':'')+'">'+(i+1)+'</span>'
       +'<span class="name"><b>'+esc(p.name)+'</b>'+(p.nightWins>0?'<span class="trophy">▴ '+p.nightWins+'</span>':'')+'</span>'
-      +'<span class="c num muted">'+p.played+'</span>'
-      +'<span class="c num"><b>'+p.wins+'</b><span class="muted"> · '+p.draws+' · '+p.losses+'</span></span>'
+            +'<span class="c num" style="font-size:14px"><b>'+p.wins+'</b><span class="muted"> · '+p.draws+' · '+p.losses+'</span></span>'
       +'<span class="r num" style="font-weight:700">'+p.gf+'</span>'
       +'<span class="r num '+(diff>0?'pos':diff<0?'neg':'muted')+'" style="font-weight:700">'+(diff>0?'+':'')+diff+'</span>'
       +'</div>';
